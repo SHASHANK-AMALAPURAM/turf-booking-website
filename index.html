@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>One Play Zone | Turf Booking</title>
+    <link rel="icon" type="image/x-icon" href="../images/Cricket_Logo_vector_8-01.jpg" />
+    <link href="../images/pngtree-cricket-sport-vector-logo-design-transparent-background-for-free-downloa-png-image_9160057.png" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: #f4f6f8;
+            color: #333;
+        }
+
+        header {
+            background-color: #1f2937;
+            color: #fff;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem 1rem;
+        }
+
+        .hero img {
+            width: 90%;
+            max-width: 700px;
+            border-radius: 10px;
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #4b5563;
+        }
+
+        .container {
+            background: white;
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background-color: #f9fafb;
+            transition: 0.3s;
+        }
+
+        button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #2563eb;
+        }
+
+        .success-message {
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: bold;
+            color: #10b981;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>ONE PLAY ZONE</h1>
+    </header>
+
+    <section class="hero">
+        <h2>Welcome to Box Cricket</h2>
+        <img src="../images/Indooor-Nets.jpg" alt="Indoor Turf" />
+        <p>Play, Enjoy, and Experience the Best Turf in Town</p>
+    </section>
+
+    <section class="container">
+        <h3>Slot Booking Form</h3>
+        <form id="bookingForm">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" placeholder="Your name" required />
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Your email" required />
+            </div>
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" required />
+            </div>
+            <div class="form-group">
+                <label for="branch">Branch</label>
+                <select id="branch" onchange="updatePayment()" required>
+                    <option value="">Select Branch</option>
+                    <option value="Andheri">Andheri</option>
+                    <option value="Borivali">Borivali</option>
+                    <option value="Thane">Thane</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="time">Time Slot</label>
+                <select id="time" required>
+                    <option value="">Select Time Slot</option>
+                    <option value="6am-8am">6 AM - 8 AM</option>
+                    <option value="8am-10am">8 AM - 10 AM</option>
+                    <option value="4pm-6pm">4 PM - 6 PM</option>
+                    <option value="6pm-8pm">6 PM - 8 PM</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="payment">Payment Amount</label>
+                <input type="number" id="payment" readonly required />
+            </div>
+            <div class="form-group">
+                <button type="submit">Book Now</button>
+            </div>
+            <p id="successMessage" class="success-message"></p>
+        </form>
+
+        <hr>
+        <h2>📋 All Bookings</h2>
+        <table id="bookingsTable" border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Time Slot</th>
+                    <th>Branch</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+    </section>
+
+    <script>
+        const prices = {
+            "Andheri": 500,
+            "Borivali": 700,
+            "Thane": 800
+        };
+
+        function updatePayment() {
+            const branch = document.getElementById("branch").value;
+            document.getElementById("payment").value = prices[branch] || "";
+        }
+
+        document.getElementById("bookingForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const date = document.getElementById("date").value;
+            const timeSlot = document.getElementById("time").value;
+            const branch = document.getElementById("branch").value;
+            const price = document.getElementById("payment").value;
+            const successMessage = document.getElementById("successMessage");
+
+            if (name && email && date && timeSlot && branch && price) {
+                const data = { name, email, date, timeSlot, branch, price };
+
+                fetch('http://localhost:3000/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                    .then(res => res.text())
+                    .then(response => {
+                        successMessage.innerText = "✅ Slot Booked Successfully!";
+                        document.getElementById("bookingForm").reset();
+                    })
+                    .catch(err => {
+                        successMessage.innerText = "❌ Booking failed. Try again.";
+                    });
+            } else {
+                successMessage.innerText = "❌ Please fill all fields.";
+            }
+        });
+
+
+        async function loadBookings() {
+            try {
+                const response = await fetch('http://localhost:3000/bookings');
+                const data = await response.json();
+                const bookings = data.reverse();
+
+                const tableBody = document.querySelector('#bookingsTable tbody');
+                tableBody.innerHTML = '';
+
+                bookings.forEach(booking => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                <td>${booking.id}</td>
+                <td>${booking.name}</td>
+                <td>${booking.email}</td>
+                <td>${booking.date}</td>
+                <td>${booking.timeSlot}</td>
+                <td>${booking.branch}</td>
+                <td>${booking.price}</td>
+            `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+            }
+        }
+
+
+        // Call the function when page loads
+        window.onload = () => {
+            loadBookings();
+        };
+
+    </script>
+</body>
+
+</html>
